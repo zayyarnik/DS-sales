@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ERP Sales Coaching: Questions Customers Ask</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Source+Sans+3:wght@400;600&display=swap">
+<style>
+:root{--bg:#EEF2F3;--surface:#FFFFFF;--ink:#14282D;--muted:#52656B;--line:#CBD6D9;--brand:#0F5C63;--brand-ink:#FFFFFF;--good:#E6F3EC;--goodline:#2F7D55;--bad:#FBEAE6;--badline:#B5432F;--ask:#FFF3D6;--askline:#B7860B;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F1B1E;--surface:#182A2E;--ink:#E8F0F1;--muted:#9DB2B7;--line:#2D4549;--brand:#5CC0C8;--brand-ink:#0F1B1E;--good:#17352A;--goodline:#5DBB8A;--bad:#3A1F1A;--badline:#E58A77;--ask:#3A3017;--askline:#E3B948;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0F1B1E;--surface:#182A2E;--ink:#E8F0F1;--muted:#9DB2B7;--line:#2D4549;--brand:#5CC0C8;--brand-ink:#0F1B1E;--good:#17352A;--goodline:#5DBB8A;--bad:#3A1F1A;--badline:#E58A77;--ask:#3A3017;--askline:#E3B948;color-scheme:dark}
+*,*::before,*::after{box-sizing:inherit}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Source Sans 3",system-ui,sans-serif;font-size:17px;line-height:1.5}
+.app{max-width:760px;margin:0 auto;padding:16px 16px 96px}
+h1,h2{font-family:"Bricolage Grotesque",system-ui,sans-serif;line-height:1.15;margin:0}
+.top{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:14px;margin-bottom:12px}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-bottom:16px}
+.bar i{display:block;height:100%;background:var(--brand);width:0;transition:width .25s}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px 20px}
+h1{font-size:32px}h2{font-size:26px}
+.sub{color:var(--muted);margin:10px 0 0}
+.q{font-size:28px}
+.tag{display:inline-block;font-size:14px;color:var(--muted);margin-bottom:10px}
+.try{margin:16px 0;color:var(--muted)}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:12px 16px;min-height:46px}
+button:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.primary{background:var(--brand);color:var(--brand-ink);border-color:var(--brand);font-weight:600}
+.block{border-left:4px solid var(--line);border-radius:6px;padding:10px 14px;margin:12px 0}
+.block b{display:block;font-size:15px;margin-bottom:2px}
+.b-intent{background:var(--bg)}
+.b-good{background:var(--good);border-color:var(--goodline)}
+.b-bad{background:var(--bad);border-color:var(--badline)}
+.b-ask{background:var(--ask);border-color:var(--askline)}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.cmp>div{border:1px solid var(--line);border-radius:10px;padding:12px;font-size:15px}.cmp .a{background:var(--bad);border-color:var(--badline)}.cmp .b{background:var(--good);border-color:var(--goodline)}.cmp b{display:block;margin-bottom:4px}.sqs{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}.sq{width:16px;height:16px;border-radius:3px;border:2px solid var(--badline)}.sq.d{background:var(--goodline);border-color:var(--goodline)}
+.hide{display:none}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.nav{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px))}
+.nav div{max-width:760px;margin:0 auto;display:flex;justify-content:space-between;gap:10px}
+.nav button{flex:1}
+ul{padding-left:20px;margin:10px 0}
+li{margin:6px 0}
+.chip{display:inline-block;margin:4px 6px 0 0;padding:6px 12px;font-size:15px;min-height:0}
+.done{color:var(--goodline);font-weight:600}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top"><span id="pos"></span><span id="score"></span></div>
+  <div class="bar"><i id="fill"></i></div>
+  <div id="slide" class="card" aria-live="polite"></div>
+</div>
+<div class="nav"><div><button id="prev">Back</button><button id="next" class="primary">Next</button></div></div>
+<script>
+var Q=[
+{q:"Can we host Odoo on our own servers (on-premise)?",intent:"Often this is a habit or an assumption, not a real requirement. Your first job is to find out if there is a genuine reason.",discover:["Is it because of your company’s security policy?","Is it because you need to integrate Odoo with other systems on your own network?","If neither, what is the reason?"],say:"Sure, we can look at that. Can I ask what’s driving the on-premise preference? Is it your company’s security policy, or do you need to connect Odoo to other systems in-house? If there is a clear requirement like that, we’ll plan around it.",educateTitle:"If there is no real reason, educate on Odoo Online",educate:["Easy upgrades: you move to each new Odoo version every year without running the upgrade yourself.","Better security: Odoo’s hosting is protected by a dedicated team and is a much harder target than a typical company server, and attackers usually go after the easier one.","Better support: our team can access your database to check bugs and errors directly, so problems are solved faster."],avoid:"Arguing against on-premise before you know the reason, or brushing aside a real security policy or integration need.",ask:"If this were a policy or integration need, which policy or which systems? If not, would you be open to seeing how Odoo Online works?"},
+{q:"I’ll pay for a one-month subscription to test the system.",intent:"He wants to test it properly before committing, and thinks paying is the way to do that. He isn’t asking to spend money for its own sake.",say:"That makes sense, you want to test it properly before you commit. The good news is you don’t need to pay for that. We already have a 14-day free trial database ready for you. If 14 days isn’t enough, I’ll talk to our management and extend it for another 14 days.",educateTitle:"Why you don’t want him to pay for the test",educate:["The first-year initial discounts are meant for his actual contract, and you want to save them for him.","If he pays for a test subscription, he might lose those first-year discounts when he decides to use the system.","Free trial first: 14 days, plus another 14 if management approves."],exception:"Odoo.sh testing is a different case: the customer needs to pay to test. The price is the user licenses plus Odoo.sh, tentatively around 100-200 USD for one month. Tell him this clearly up front.",avoid:"Accepting the payment without explaining the discount, or telling him not to pay without showing you understand his reason.",ask:"What do you most want to check during the test? Let’s make sure the trial covers it."},
+{q:"I want to use CRM mainly to receive leads from Facebook Messenger, Instagram, Telegram and Zalo. Can Odoo connect with these?",intent:"He wants every inquiry from his social channels in one place, without copying details by hand. The channels are the means; the real pain is scattered, unorganized leads.",discover:["Which channels bring in the most inquiries?","How do you collect lead details today?","What goes wrong: missed messages, lost contact details, no follow-up?"],say:"It sounds like social media is your main source of leads, so I’d like to understand how you handle them today and where it hurts most. To be honest, Odoo doesn’t connect with those chat inboxes (Messenger, Instagram, Telegram, Zalo). But there’s a simple approach that works well: when a customer reaches out on any channel, you send them the Odoo website inquiry form to fill in.",educateTitle:"Pitch the Odoo website inquiry form",educate:["The same form link works for every channel: Messenger, Instagram, Telegram or Zalo.","Each submission creates a lead in Odoo CRM automatically.","You get name, phone and email in an organized way, instead of digging through chats."],extraTitle:"Also mention: Odoo Social Marketing",extra:["Odoo has a Social Marketing app to manage your posts on Facebook, Instagram, X, YouTube and LinkedIn from one place.","Comments on those posts can be turned into leads in CRM."],exceptionTitle:"If he rejects the form",exception:"Be honest that he may find other solutions for CRM purposes. But Odoo is more than a CRM, so use this moment to dig into his other pain points, such as how he handles quotations, invoices, stock and accounting today.",avoid:"Saying Odoo can connect when it can’t, or pushing the form before you understand his pain.",ask:"Besides capturing leads, what else in your business takes the most manual work?"},
+{q:"Can you connect me with a local partner?",intent:"He may need onsite support or an API integration. Or he may simply assume a local partner is safer. Find out which.",discover:["Do you need someone to support you onsite?","Do you need API integrations with other systems?","If neither, what makes a local partner feel safer?"],say:"Happy to talk about that. Can I ask why a local partner matters to you, is it onsite support or integrations? Just so you know from the start, I’m from the Odoo APAC direct team. If we work together, everything is done remotely online, from the demo through to implementation.",educateTitle:"Build confidence in working directly",educate:["You have helped many businesses transform with Odoo Online. Give him one or two examples.","No projects of your own yet? Mention your senior’s projects.","Check the company size and requirements. If it’s a small company with standard, simple requirements, convince him they can implement with Odoo directly."],extraTitle:"Timing: say it early",extra:["Say you are from Odoo APAC direct from the first call.","If he brings up partners mid-call or on a second call, emphasize again that you are the direct team."],exceptionTitle:"If API integration is essential",exception:"Pass him to the partner team so you don’t waste your effort. But tell him integrations cost 4-5 times more than the standard you offer. Suggest he chooses a partner by researching how well they respond and whether they understand his requirements, not just by the cheaper price.",avoid:"Pushing the direct team before you know why he wants a partner, or promising direct implementation when integrations are essential.",ask:"What would you want a partner to help you with, and which systems would need to connect?"},
+{tag:"Tip",tip:true,q:"Sell success packs with the right mindset",intentTitle:"Why this matters",intent:"If you believe a pack is expensive, you can’t sell a bigger pack with confidence, and the customer feels it. You are not selling a price. You are suggesting a pack that matches their requirements.",discoverTitle:"Change your mindset",discover:["Big requirements need a bigger pack. Pitch it with confidence.","Match the pack to their requirements, not to what you assume they can afford.","If they can’t afford it, reduce their scope."],sayTitle:"Say this after you explain the success pack",say:"Oh, for the success pack, I might need to check with my implementation team, because this is the peak season and most companies want to go live next year, so they are busy. Let me see if they have a slot.",educateTitle:"Guide to hours",educate:["4 hours: generally not effective at all.","25 hours: mainly 1-2 apps and Q&A.","50 hours: mainly 3-4 apps.","Full implementation: 100-200 hours.","This guide is for 1 company. Setting up multiple companies needs double the time."],extraTitle:"Why this phrase is needed",extra:["People want what they can’t easily get. The urge to buy is higher when something is limited.","Never sell a success pack without checking the implementor’s availability.","Use the phrase above so the customer sees the slot as something to secure."],exceptionTitle:"If they can’t afford it",exception:"Reduce their scope, for example by starting with the apps that matter most, instead of doubting the pack.",avoid:"Assuming the price is too high before the customer says anything, or choosing a pack by guessed budget instead of requirements.",ask:"What do you need running in the first year, and for how many companies?"},
+{q:"I have 10 employees, but I’ll buy 1 user first.",intent:"He wants to start small and limit his risk. Your first aim is to maximize the number of users, so find out why he wants to start with only 1.",discoverTitle:"Find out why 1 user",discover:["Is it because of budget?","Is it because he wants to test the system first?","If neither, what is the reason?"],say:"Starting small makes sense, and I want to help you do it the right way. Can I ask why you’d like to start with 1 user? One thing to know up front: the first-year initial discounts apply when you buy users together. If you add the other 9 users later, you might lose the discounts on those additional users. Let me show you a comparison.",educateTitle:"Show him a visual comparison",educate:["He might lose all of the first-year initial discounts for the additional users.","Build the comparison with real prices from your quotation."],compare:[{title:"1 user first + 9 users later",disc:1,orig:9,text:"1 user with the initial discount, 9 users at original pricing."},{title:"10 users at once",disc:10,orig:0,text:"All 10 users with the initial discounts."}],avoid:"Accepting 1 user without asking why, or showing the comparison before you understand his reason.",ask:"What would need to happen for the whole team of 10 to start together?"},
+{q:"I won’t take the success pack. I’m an IT guy (or I have an IT person), so I’ll do my own setup and development.",intent:"He is proud of his technical skills and wants to keep control and save money. He isn’t rejecting help; he doubts he needs it.",say:"That’s great that you want to set it up on your own, it shows real commitment to the project. I’d like to share a few risks, so you can decide with the full picture. For a safe start, I’d suggest at least the 25-hour success pack for questions and answers, so you can do the work yourself and ask us whenever you’re unsure.",educateTitle:"Risks to explain",educate:["He might set it up wrongly, and there is no way to undo in Odoo, so he may need to start again with a new database.","If he makes a mistake and then buys a success pack to fix it, we can’t help. It is very hard to identify which mistakes he made, especially as there are no logs.","Mistakes include wrong setup, wrong Studio customization and added lines of code."],extraTitle:"Tech tip to impress him",extra:["Hey, do your test setup (UAT) only in a trial database, then duplicate it as your production database."],exceptionTitle:"Mention the cost of code",exception:"Odoo will charge for lines of code unless he goes on Odoo.sh with his own repository.",avoid:"Dismissing his skills, or warning him without first appreciating his effort.",ask:"What do you plan to set up or customize on your own?"},
+{tag:"Tip",tip:true,q:"Know which integrations Odoo direct can offer",intentTitle:"Why this matters",intent:"Customers often ask about connecting 3rd party apps. With Odoo direct implementation this is generally not possible, but a few systems can be integrated. Check the list before you answer.",discoverTitle:"Questions to ask the customer",discover:["Which 3rd party apps do you need to connect?","What do you use each one for?"],sayTitle:"How you can say it",say:"Good question. With Odoo direct implementation, connecting to 3rd party apps is generally not possible. But there are a few systems we can integrate, such as e-commerce connectors including Shopify and WooCommerce. Which apps do you use today, so I can check them against what we support?",educateTitle:"Integrations we can offer",educate:["E-commerce connectors, including Shopify and WooCommerce.","Check the reference slides for the available integrations before you answer."],link:"https://drive.google.com/drive/folders/123TMlk_Qr-5X7NX4u49Te8DeCQr1XE3T",exceptionTitle:"If the app isn’t on the list",exception:"Be honest that it isn’t possible with Odoo direct implementation. If the integration is essential, follow the partner approach from the local partner scenario.",avoid:"Saying Odoo can connect to everything, or promising an integration before checking the list.",ask:"Which apps do you use today, and what do you use each one for?"}
+];
+
+var S=[{t:"intro"}].concat(Q.map(function(_,i){return{t:"q",i:i}})).concat([{t:"end"}]);
+var n=0,shown={},done={};
+var el=document.getElementById("slide");
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+function render(){
+  var s=S[n],h="";
+  if(s.t==="intro"){
+    h='<h1>Answering customer questions about ERP</h1><p class="sub">Real customer scenarios and salesperson tips, with coaching on how to handle each one. For each: answer out loud first, then compare with the coaching.</p><ul><li>Say your answer in 30 seconds before you reveal anything.</li><li>Check it against the strong answer and the “avoid” note.</li><li>Mark it practiced when you feel ready to use it with a customer.</li></ul><p class="sub">Swap in your own customer stories and numbers as you practice.</p>';
+  }else if(s.t==="q"){
+    var d=Q[s.i],on=shown[s.i];
+    h='<span class="tag">'+(d.tag||'Scenario')+' '+(s.i+1)+' of '+Q.length+'</span><h2 class="q">'+(d.tip?'':'“')+esc(d.q)+(d.tip?'':'”')+'</h2>';
+    h+='<p class="try">'+(d.tip?'A tip for you. Think about how you would use it on your next call.':'Your turn: answer this out loud in 30 seconds.')+'</p>';
+    h+='<div class="row"><button class="primary" id="rev">'+(on?"Hide ":"Show ")+(d.tip?"tip":"coaching")+'</button></div>';
+    if(on){
+      h+='<div class="block b-intent"><b>'+esc(d.intentTitle||"What they’re really asking")+'</b>'+esc(d.intent)+'</div>';
+      if(d.discover){h+='<div class="block b-intent"><b>'+esc(d.discoverTitle||"Find the reason first")+'</b><ul>'+d.discover.map(function(x){return'<li>'+esc(x)+'</li>'}).join('')+'</ul></div>'}
+      h+='<div class="block b-good"><b>'+esc(d.sayTitle||"A strong answer")+'</b>'+esc(d.say)+'</div>';
+      if(d.educate){h+='<div class="block b-good"><b>'+esc(d.educateTitle)+'</b><ul>'+d.educate.map(function(x){return'<li>'+esc(x)+'</li>'}).join('')+'</ul></div>'}
+      if(d.compare){h+='<div class="cmp">'+d.compare.map(function(c,k){var q='',j;for(j=0;j<c.disc;j++)q+='<span class="sq d"></span>';for(j=0;j<c.orig;j++)q+='<span class="sq"></span>';return'<div class="'+(k?'b':'a')+'"><b>'+esc(c.title)+'</b><div class="sqs">'+q+'</div>'+esc(c.text)+'</div>'}).join('')+'</div><p class="sub" style="font-size:14px">Filled green square: a user with the initial discount. Red outline: a user at original pricing.</p>'}
+      if(d.extra){h+='<div class="block b-good"><b>'+esc(d.extraTitle)+'</b><ul>'+d.extra.map(function(x){return'<li>'+esc(x)+'</li>'}).join('')+'</ul></div>'}
+      if(d.link){h+='<div class="block b-intent"><b>Reference slides</b><a href="'+d.link+'" target="_blank" rel="noopener">Open the Google Drive folder</a></div>'}
+      if(d.exception){h+='<div class="block b-ask"><b>'+esc(d.exceptionTitle||"Exception: Odoo.sh")+'</b>'+esc(d.exception)+'</div>'}
+      h+='<div class="block b-bad"><b>Avoid</b>'+esc(d.avoid)+'</div>';
+      h+='<div class="block b-ask"><b>Ask back</b>'+esc(d.ask)+'</div>';
+      h+='<div class="row"><button id="mark">'+(done[s.i]?"Practiced ✓ (tap to undo)":"Mark as practiced")+'</button></div>';
+    }
+  }else{
+    var c=Object.keys(done).length;
+    h='<h2>Your practice summary</h2><p class="sub">'+c+' of '+Q.length+' questions practiced.</p>';
+    h+='<p class="sub">Tap a question to revisit it.</p><div>';
+    Q.forEach(function(d,i){h+='<button class="chip" data-go="'+(i+1)+'">'+(done[i]?'<span class="done">✓</span> ':'')+'Q'+(i+1)+'. '+esc(d.q)+'</button>'});
+    h+='</div><p class="sub">Next step: pair up with a teammate. One plays the customer, one answers, then swap.</p>';
+  }
+  el.innerHTML=h;
+  document.getElementById("pos").textContent=(n+1)+" / "+S.length;
+  document.getElementById("score").textContent=Object.keys(done).length+" practiced";
+  document.getElementById("fill").style.width=((n+1)/S.length*100)+"%";
+  document.getElementById("prev").disabled=n===0;
+  document.getElementById("next").disabled=n===S.length-1;
+  var r=document.getElementById("rev");if(r)r.onclick=function(){shown[S[n].i]=!shown[S[n].i];render()};
+  var m=document.getElementById("mark");if(m)m.onclick=function(){var i=S[n].i;if(done[i])delete done[i];else done[i]=1;render()};
+  Array.prototype.forEach.call(el.querySelectorAll("[data-go]"),function(b){b.onclick=function(){n=+b.getAttribute("data-go");render();window.scrollTo(0,0)}});
+}
+function go(d){var x=n+d;if(x>=0&&x<S.length){n=x;render();window.scrollTo(0,0)}}
+document.getElementById("prev").onclick=function(){go(-1)};
+document.getElementById("next").onclick=function(){go(1)};
+document.addEventListener("keydown",function(e){if(e.key==="ArrowRight")go(1);if(e.key==="ArrowLeft")go(-1)});
+render();
+</script>
+</body>
+</html>
